@@ -1,0 +1,74 @@
+@startuml er_reels_database
+title ER-модель базы данных «Система учёта катушек» (reels_database.db)
+
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam linetype ortho
+
+entity nomenclature <<Справочник>> {
+  * id : INTEGER <<PK>>
+  --
+  * part_number : TEXT <<UNIQUE>>
+  --
+  upp_code : TEXT
+  description : TEXT
+  created_date : TIMESTAMP
+}
+
+entity reels <<Сущность учёта>> {
+  * id : INTEGER <<PK>>
+  --
+  * series : TEXT <<UNIQUE>>
+  --
+  nomenclature_id : INTEGER <<FK>>
+  upp_code : TEXT
+  expiry_date : TEXT
+  storage_date : TEXT
+  withdrawal_date : TEXT
+  scan_date : TIMESTAMP
+  status : TEXT
+}
+
+entity operations <<Журнал>> {
+  * id : INTEGER <<PK>>
+  --
+  coil_id : INTEGER <<FK>>
+  operation_type : TEXT
+  operation_date : TIMESTAMP
+  user_note : TEXT
+}
+
+entity users <<Доступ>> {
+  * id : INTEGER <<PK>>
+  --
+  * username : TEXT <<UNIQUE>>
+  * password_hash : TEXT
+  * is_admin : INTEGER
+  * can_edit : INTEGER
+  * can_delete : INTEGER
+  --
+  created_date : TIMESTAMP
+}
+
+nomenclature ||--o{ reels : "1 : N"
+
+reels ||--o{ operations : "1 : N"
+
+note bottom of nomenclature
+  Уникальность part_number.
+  В reels.nomenclature_id FK на nomenclature.id;
+  в DDL поле без NOT NULL (допускается NULL).
+end note
+
+note bottom of operations
+  operation_type: строковые значения
+  «Помещение», «Изъятие».
+  Пользователь, выполнивший операцию, в таблице не фиксируется.
+end note
+
+note right of users
+  Таблица users не связана внешними ключами
+  с reels и operations: только вход и права в UI.
+end note
+
+@enduml

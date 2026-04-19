@@ -1,0 +1,72 @@
+@startuml use_case_reels_manager
+title Диаграмма прецедентов — «Система учёта катушек»
+
+left to right direction
+
+actor "Пользователь\n(оператор)" as User
+actor "Администратор /\nинженер-технолог" as Admin
+
+rectangle "Система учёта катушек" {
+  usecase "Войти в систему" as UC_Login
+
+  usecase "Просмотреть номенклатуру\nи список катушек" as UC_View
+  usecase "Поиск катушек\n(серия / номенклатура)" as UC_Search
+  usecase "Просмотреть сведения\nо катушке" as UC_Details
+  usecase "Просмотреть статистику" as UC_Stats
+
+  usecase "Поместить катушку\nна хранение" as UC_Store
+  usecase "Изъять катушку\nиз хранения" as UC_Withdraw
+  usecase "Сканировать серию\n(DataMatrix / ввод)" as UC_Scan
+
+  usecase "Редактировать данные\nкатушки" as UC_Edit
+  usecase "Удалить катушку" as UC_Delete
+
+  usecase "Импорт катушек\nиз Excel" as UC_Import
+  usecase "Экспорт катушек\nв Excel" as UC_Export
+
+  usecase "Управление\nноменклатурой" as UC_Nom
+  usecase "Управление\nпользователями" as UC_Users
+
+  usecase "Подтвердить досрочное изъятие\n(ограничение 24 ч)" as UC_Override24
+
+  usecase "Справка «О программе»" as UC_About
+}
+
+User --> UC_Login
+User --> UC_View
+User --> UC_Search
+User --> UC_Details
+User --> UC_Stats
+User --> UC_Store
+User --> UC_Withdraw
+User --> UC_Scan
+User --> UC_Import
+User --> UC_Export
+User --> UC_Nom
+User --> UC_About
+
+User --> UC_Edit : «при наличии\nправа can_edit»
+User --> UC_Delete : «при наличии\nправа can_delete»
+
+Admin --> UC_Users
+
+UC_Scan ..> UC_Store : <<extend>>\nчерез режим «Поместить»
+UC_Scan ..> UC_Withdraw : <<extend>>\nчерез режим «Изъять»
+
+UC_Override24 ..> UC_Withdraw : <<extend>>\n«если < 24 ч\nи не админ»
+
+Admin --> UC_Override24
+
+note right of UC_Override24
+  Администратор может изъять
+  без доп. шага; оператор —
+  через диалог повторного входа
+  учётной записи администратора
+end note
+
+note bottom of UC_Withdraw
+  При истёкшем сроке годности —
+  дополнительное подтверждение
+end note
+
+@enduml
